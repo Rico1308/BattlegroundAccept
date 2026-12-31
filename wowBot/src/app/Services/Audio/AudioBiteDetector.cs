@@ -54,6 +54,7 @@ public sealed class AudioBiteDetector : IAudioBiteDetector
         SamplePath = Path.Combine(AppPaths.Root, "autoFishing-bite-sample.wav");
     }
 
+    /// <summary>样本文件路径。</summary>
     public string SamplePath { get; }
 
     public bool IsRunning => _loop is { IsRunning: true };

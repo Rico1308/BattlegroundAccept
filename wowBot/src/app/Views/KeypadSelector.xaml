@@ -1,0 +1,106 @@
+<UserControl x:Class="WowBot.Views.KeypadSelector"
+             x:Name="Root"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:ui="clr-namespace:WowBot.Presentation">
+    <UserControl.Resources>
+        <Style x:Key="KeyCapButton" TargetType="Button">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="21" />
+            <Setter Property="Margin" Value="0,0,1,1" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="FontSize" Value="8" />
+            <Setter Property="Foreground" Value="{DynamicResource SubTextBrush}" />
+            <Setter Property="ToolTip" Value="{Binding Value}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding Text}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Cap"
+                                Background="{DynamicResource ToolHeaderBrush}"
+                                BorderBrush="{DynamicResource PanelBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Cap" Property="BorderBrush" Value="{DynamicResource SubTextBrush}" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                <Setter TargetName="Cap" Property="Background" Value="#4C4F57" />
+                                <Setter TargetName="Cap" Property="BorderBrush" Value="#9AA0AE" />
+                                <Setter Property="Foreground" Value="#FFFFFF" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <DataTemplate x:Key="KeyRowTemplate">
+            <ItemsControl ItemsSource="{Binding Keys}"
+                          Margin="{Binding Margin}"
+                          IsTabStop="False">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Style="{StaticResource KeyCapButton}"
+                                Content="{Binding Text}"
+                                Width="{Binding Width}"
+                                Click="OnKeyClick" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Border Background="{DynamicResource InsetBrush}"
+            BorderBrush="{DynamicResource PanelBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="9"
+            Padding="9,8">
+        <StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,7">
+                <md:PackIcon Kind="KeyboardOutline"
+                             Width="13"
+                             Height="13"
+                             Foreground="{DynamicResource SubTextBrush}"
+                             Margin="0,0,6,0"
+                             VerticalAlignment="Center" />
+                <TextBlock Text="{ui:Loc '键盘图 · 点击录入'}" Style="{StaticResource FineText}" />
+            </StackPanel>
+            <Grid AutomationProperties.Name="{ui:Loc '键盘图'}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <ItemsControl ItemsSource="{Binding MainRows, ElementName=Root}"
+                              ItemTemplate="{StaticResource KeyRowTemplate}"
+                              HorizontalAlignment="Left"
+                              IsTabStop="False" />
+
+                <StackPanel Grid.Column="1"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Bottom">
+                    <TextBlock Text="{ui:Loc '小键盘'}"
+                               Style="{StaticResource FineText}"
+                               FontSize="8"
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,3" />
+                    <ItemsControl ItemsSource="{Binding NumpadRows, ElementName=Root}"
+                                  ItemTemplate="{StaticResource KeyRowTemplate}"
+                                  IsTabStop="False" />
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </Border>
+</UserControl>

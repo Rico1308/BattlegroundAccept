@@ -84,11 +84,22 @@ public sealed class FishingBot : IFishingBot
 
         var random = new Random();
         var caught = 0;
+        // Better Fishing 单键模式：抛竿与收杆共用插件里绑定的 Cast and Interact 按键。
+        var useBetterFishing = settings.UseBetterFishing;
+        var castKey = useBetterFishing ? settings.BetterFishingKey : settings.CastKey;
+        var interactKey = useBetterFishing ? settings.BetterFishingKey : settings.InteractKey;
 
         _logger.LogInformation("自动钓鱼启动：按键抛竿，立即监听咬钩声，按互动键收杆");
         _logger.LogDebug("音频配置：阈值 {Threshold:F2}，样本 {SamplePath}，采集 {IsAudioRunning}",
             _audio.MatchThreshold, _audio.SamplePath, _audio.IsRunning);
-        _logger.LogInformation("收杆互动键：{InteractKey}（与游戏内的互动键绑定保持一致）", settings.InteractKey);
+        if (useBetterFishing)
+        {
+            _logger.LogInformation("Better Fishing 单键模式：抛竿与收杆均使用 {Key}", castKey);
+        }
+        else
+        {
+            _logger.LogInformation("收杆互动键：{InteractKey}（与游戏内的互动键绑定保持一致）", interactKey);
+        }
 
         try
         {
@@ -110,9 +121,9 @@ public sealed class FishingBot : IFishingBot
 
                 SetState(BotState.Casting);
 
-                InputService.PressKey(InputService.ToVirtualKey(settings.CastKey));
+                InputService.PressKey(InputService.ToVirtualKey(castKey));
                 _audio.Arm();
-                _logger.LogInformation("抛竿（按 {CastKey}）", settings.CastKey);
+                _logger.LogInformation("抛竿（按 {CastKey}）", castKey);
 
                 if (token.IsCancellationRequested)
                 {
@@ -150,9 +161,9 @@ public sealed class FishingBot : IFishingBot
                 }
 
                 SetState(BotState.Looting);
-                InputService.PressKey(InputService.ToVirtualKey(settings.InteractKey));
+                InputService.PressKey(InputService.ToVirtualKey(interactKey));
                 _logger.LogInformation("听到咬钩声，按 {InteractKey} 收杆（相似度 {Similarity:F2}，阈值 {Threshold:F2}）",
-                    settings.InteractKey, _audio.Similarity, _audio.MatchThreshold);
+                    interactKey, _audio.Similarity, _audio.MatchThreshold);
                 Sleep(random.Next(500, 800), token);
 
                 caught++;

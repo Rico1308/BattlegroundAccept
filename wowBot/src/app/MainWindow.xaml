@@ -108,6 +108,18 @@
                     <Ellipse Fill="{DynamicResource SuccessBrush}" Width="5" Height="5" HorizontalAlignment="Right" Visibility="{Binding Session.IsRunning, Converter={StaticResource BoolVisibility}}" />
                   </Grid>
                 </RadioButton>
+                <RadioButton x:Name="TimedKeyNav" GroupName="Workspace" Style="{StaticResource NavButton}" IsChecked="{Binding IsTimedKey, Mode=OneWay}" Command="{Binding OpenTimedKeyCommand}" Margin="0,4,0,0">
+                  <StackPanel Orientation="Horizontal">
+                    <md:PackIcon Kind="TimerOutline" Style="{StaticResource ButtonIcon}" />
+                    <TextBlock Text="{ui:Loc '定时按键'}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" FontSize="11" />
+                  </StackPanel>
+                </RadioButton>
+                <RadioButton x:Name="BattlegroundNav" GroupName="Workspace" Style="{StaticResource NavButton}" IsChecked="{Binding IsBattleground, Mode=OneWay}" Command="{Binding OpenBattlegroundCommand}" Margin="0,4,0,0">
+                  <StackPanel Orientation="Horizontal">
+                    <md:PackIcon Kind="SwordCross" Style="{StaticResource ButtonIcon}" />
+                    <TextBlock Text="{ui:Loc '战场确认'}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" FontSize="11" />
+                  </StackPanel>
+                </RadioButton>
               </StackPanel>
             </DockPanel>
           </Border>
@@ -155,6 +167,50 @@
                   </StackPanel>
                 </DockPanel>
               </Border>
+            </StackPanel>
+            <StackPanel Visibility="{Binding IsTimedKey, Converter={StaticResource BoolVisibility}}">
+              <StackPanel Orientation="Horizontal" Margin="0,0,0,13">
+                <Button Command="{Binding OpenToolboxCommand}" Style="{StaticResource SecondaryButton}" Height="20" Padding="0">
+                  <TextBlock Text="{ui:Loc '工具库'}" FontSize="10" />
+                </Button>
+                <md:PackIcon Kind="ChevronRight" Width="13" Height="13" Foreground="{DynamicResource FaintBrush}" VerticalAlignment="Center" Margin="8,0" />
+                <TextBlock Text="{ui:Loc '定时按键'}" Style="{StaticResource FineText}" />
+              </StackPanel>
+              <Grid Margin="0,0,0,18">
+                <StackPanel Orientation="Horizontal">
+                  <Border Width="45" Height="45" Background="{DynamicResource AccentSurfaceBrush}" CornerRadius="12" Margin="0,0,13,0">
+                    <md:PackIcon Kind="TimerOutline" Width="25" Height="25" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
+                  </Border>
+                  <StackPanel>
+                    <TextBlock Text="{ui:Loc '定时按键'}" FontSize="24" FontWeight="SemiBold" />
+                    <TextBlock Text="{ui:Loc '按一次按键，等 12 秒，再等 10 分 05 秒，循环执行。'}" Style="{StaticResource CaptionText}" Margin="0,5,0,0" />
+                  </StackPanel>
+                </StackPanel>
+                <TextBlock Text="{ui:Loc '仅游戏前台时生效'}" Foreground="{DynamicResource SubTextBrush}" HorizontalAlignment="Right" FontSize="10" />
+              </Grid>
+              <Border BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="0,0,0,1" Margin="0,0,0,20" />
+            </StackPanel>
+            <StackPanel Visibility="{Binding IsBattleground, Converter={StaticResource BoolVisibility}}">
+              <StackPanel Orientation="Horizontal" Margin="0,0,0,13">
+                <Button Command="{Binding OpenToolboxCommand}" Style="{StaticResource SecondaryButton}" Height="20" Padding="0">
+                  <TextBlock Text="{ui:Loc '工具库'}" FontSize="10" />
+                </Button>
+                <md:PackIcon Kind="ChevronRight" Width="13" Height="13" Foreground="{DynamicResource FaintBrush}" VerticalAlignment="Center" Margin="8,0" />
+                <TextBlock Text="{ui:Loc '战场确认'}" Style="{StaticResource FineText}" />
+              </StackPanel>
+              <Grid Margin="0,0,0,18">
+                <StackPanel Orientation="Horizontal">
+                  <Border Width="45" Height="45" Background="{DynamicResource AccentSurfaceBrush}" CornerRadius="12" Margin="0,0,13,0">
+                    <md:PackIcon Kind="SwordCross" Width="25" Height="25" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
+                  </Border>
+                  <StackPanel>
+                    <TextBlock Text="{ui:Loc '战场确认'}" FontSize="24" FontWeight="SemiBold" />
+                    <TextBlock Text="{ui:Loc '按设定间隔自动把游戏切到前台并按一次进入宏，弹窗出现时直接进入。'}" Style="{StaticResource CaptionText}" Margin="0,5,0,0" />
+                  </StackPanel>
+                </StackPanel>
+                <TextBlock Text="{ui:Loc '多开时逐个窗口发送进入键'}" Foreground="{DynamicResource SubTextBrush}" HorizontalAlignment="Right" FontSize="10" />
+              </Grid>
+              <Border BorderBrush="{DynamicResource PanelBorderBrush}" BorderThickness="0,0,0,1" Margin="0,0,0,20" />
             </StackPanel>
             <ContentControl Grid.Row="1" prism:RegionManager.RegionName="MainContentRegion" />
           </Grid>

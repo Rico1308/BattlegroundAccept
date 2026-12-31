@@ -10,4 +10,6 @@ public static class PageNames
     public const string Toolbox = "Toolbox";
     public const string Run = "Run";
     public const string Audio = "Audio";
+    public const string TimedKey = "TimedKey";
+    public const string Battleground = "Battleground";
 }

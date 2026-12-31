@@ -23,6 +23,8 @@ public static class Bootstrapper
         registry.RegisterInstance<Dispatcher>(dispatcher);
         registry.RegisterSingleton<IAudioBiteDetector, AudioBiteDetector>();
         registry.RegisterSingleton<IFishingBot, FishingBot>();
+        registry.RegisterSingleton<ITimedKeyBot, TimedKeyBot>();
+        registry.RegisterSingleton<IBattlegroundAcceptBot, BattlegroundAcceptBot>();
         registry.RegisterSingleton<BotSession>();
         registry.RegisterSingleton<DisplayPreferences>();
         registry.RegisterSingleton<IWindowHotkeyService, WindowHotkeyService>();

@@ -86,6 +86,7 @@ public sealed class BotSession : BindableBase, IDisposable
         {
             if (!SetProperty(ref _isRunning, value)) return;
             RaisePropertyChanged(nameof(IsConfigurationEditable));
+            RaisePropertyChanged(nameof(IsCastInteractEditable));
             RaiseDisplayProperties();
         }
     }
@@ -104,12 +105,23 @@ public sealed class BotSession : BindableBase, IDisposable
     public bool IsConfigurationEditable => !IsRunning;
     public bool WindowFound { get => _windowFound; private set { if (SetProperty(ref _windowFound, value)) RaiseReadiness(); } }
     public bool HasSample { get => _hasSample; private set { if (SetProperty(ref _hasSample, value)) RaiseReadiness(); } }
-    public bool AreKeysValid => InputService.TryGetVirtualKey(Settings.CastKey, out var cast)
-        && InputService.TryGetVirtualKey(Settings.InteractKey, out var interact)
-        && cast != interact && cast is not (0x77 or 0x78 or 0x79) && interact is not (0x77 or 0x78 or 0x79);
+    public bool AreKeysValid => Settings.UseBetterFishing
+        ? IsKeyUsable(Settings.BetterFishingKey)
+        : InputService.TryGetVirtualKey(Settings.CastKey, out var cast)
+          && InputService.TryGetVirtualKey(Settings.InteractKey, out var interact)
+          && cast != interact && cast is not (0x77 or 0x78 or 0x79) && interact is not (0x77 or 0x78 or 0x79);
+    public bool IsCastInteractEditable => IsConfigurationEditable && !Settings.UseBetterFishing;
+    public bool BetterFishingKeyValid => IsKeyUsable(Settings.BetterFishingKey);
+    public string BetterFishingKeyHint => BetterFishingKeyValid
+        ? UiText.Get("与游戏「按键设置 → Better Fishing → Cast and Interact」保持一致，支持 0-9 / A-Z / F1-F24 / 小键盘 / 空格 / 常用符号")
+        : UiText.Get("按键无效或与全局热键冲突，避开 F8 / F9 / F10");
     public bool IsReady => WindowFound && HasSample && AreKeysValid;
     public string ReadyText => UiText.Format("{0} / 3 已就绪", (WindowFound ? 1 : 0) + (HasSample ? 1 : 0) + (AreKeysValid ? 1 : 0));
-    public string KeySummary => AreKeysValid ? UiText.Format("抛竿 {0} / 互动 {1}", Settings.CastKey, Settings.InteractKey) : UiText.Get("按键无效或与全局热键冲突");
+    public string KeySummary => AreKeysValid
+        ? Settings.UseBetterFishing
+            ? UiText.Format("Better Fishing {0}", Settings.BetterFishingKey)
+            : UiText.Format("抛竿 {0} / 互动 {1}", Settings.CastKey, Settings.InteractKey)
+        : UiText.Get("按键无效或与全局热键冲突");
     public string SampleActionText => UiText.Get(HasSample ? "已录制 · 重新校准 →" : "未录制 · 前往校准 →");
     public string GlobalStatusText => UiText.Get(IsRunning ? "无人值守钓鱼运行中" : "当前无运行任务");
     public string ToolStatusText => UiText.Get(IsRunning ? "工具运行中" : "声音识别模式");
@@ -161,7 +173,9 @@ public sealed class BotSession : BindableBase, IDisposable
         if (_disposed || _bot.IsRunning) return;
         if (!AreKeysValid)
         {
-            Notify("请检查按键配置，避开 F8、F9、F10，并使用不同的抛竿键与互动键");
+            Notify(Settings.UseBetterFishing
+                ? "请检查 Better Fishing 按键，避开 F8、F9、F10"
+                : "请检查按键配置，避开 F8、F9、F10，并使用不同的抛竿键与互动键");
             return;
         }
         if (!WowWindowService.TryFind(out var window))
@@ -375,8 +389,11 @@ public sealed class BotSession : BindableBase, IDisposable
 
     private void RaiseReadiness()
     {
-        foreach (var name in new[] { nameof(AreKeysValid), nameof(IsReady), nameof(ReadyText), nameof(KeySummary), nameof(SampleActionText), nameof(MonitorTitle), nameof(MonitorHint) }) RaisePropertyChanged(name);
+        foreach (var name in new[] { nameof(AreKeysValid), nameof(IsReady), nameof(ReadyText), nameof(KeySummary), nameof(SampleActionText), nameof(MonitorTitle), nameof(MonitorHint), nameof(IsCastInteractEditable), nameof(BetterFishingKeyValid), nameof(BetterFishingKeyHint) }) RaisePropertyChanged(name);
     }
+
+    private static bool IsKeyUsable(string? key) =>
+        InputService.TryGetVirtualKey(key, out var virtualKey) && virtualKey is not (0x77 or 0x78 or 0x79);
 
     private void RaiseDisplayProperties()
     {

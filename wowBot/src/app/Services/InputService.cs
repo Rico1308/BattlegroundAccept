@@ -11,6 +11,8 @@ public static class InputService
         virtualKey = 0;
         if (text.Length == 1 && text[0] is >= '0' and <= '9' or >= 'A' and <= 'Z')
             virtualKey = text[0];
+        else if (text.Length == 1 && SymbolKeys.TryGetValue(text[0], out var symbolKey))
+            virtualKey = symbolKey;
         else if (text.StartsWith("F") && int.TryParse(text[1..], out var f) && f is >= 1 and <= 24)
             virtualKey = (ushort)(0x70 + f - 1);
         else if (text.StartsWith("NUMPAD") && int.TryParse(text[6..], out var n) && n is >= 0 and <= 9)
@@ -21,12 +23,38 @@ public static class InputService
         return virtualKey != 0;
     }
 
-    /// <summary>按下并释放一个虚拟键。</summary>
+    /// <summary>US 布局上可发送的标点键（- = [ ] \ ` ; ' , . /）。</summary>
+    private static readonly Dictionary<char, ushort> SymbolKeys = new()
+    {
+        ['-'] = 0xBD, // VK_OEM_MINUS
+        ['='] = 0xBB, // VK_OEM_PLUS
+        ['['] = 0xDB, // VK_OEM_4
+        [']'] = 0xDD, // VK_OEM_6
+        ['\\'] = 0xDC, // VK_OEM_5
+        ['`'] = 0xC0, // VK_OEM_3
+        [';'] = 0xBA, // VK_OEM_1
+        ['\''] = 0xDE, // VK_OEM_7
+        [','] = 0xBC, // VK_OEM_COMMA
+        ['.'] = 0xBE, // VK_OEM_PERIOD
+        ['/'] = 0xBF  // VK_OEM_2
+    };
+
+    /// <summary>按下并释放一个虚拟键。只发单个按键，绝不向游戏逐字输入文本，避免游戏把文本当聊天消息发出去。</summary>
     public static void PressKey(ushort virtualKey, int holdMs = 40)
     {
-        var scanCode = (ushort)NativeMethods.MapVirtualKey(virtualKey, 0);
+        SendKey(virtualKey, false);
+        SendKey(virtualKey, true);
 
-        var down = new NativeMethods.INPUT
+        if (holdMs > 0)
+        {
+            Thread.Sleep(holdMs);
+        }
+    }
+
+    private static void SendKey(ushort virtualKey, bool keyUp)
+    {
+        var scanCode = (ushort)NativeMethods.MapVirtualKey(virtualKey, 0);
+        var input = new NativeMethods.INPUT
         {
             type = NativeMethods.INPUT_KEYBOARD,
             u = new NativeMethods.INPUTUNION
@@ -35,24 +63,15 @@ public static class InputService
                 {
                     wVk = virtualKey,
                     wScan = scanCode,
-                    dwFlags = 0
+                    dwFlags = keyUp ? NativeMethods.KEYEVENTF_KEYUP : 0
                 }
             }
         };
 
-        var up = down;
-        up.u.ki.dwFlags = NativeMethods.KEYEVENTF_KEYUP;
-
-        var buffer = new[] { down, up };
-        NativeMethods.SendInput((uint)buffer.Length, buffer, Marshal.SizeOf<NativeMethods.INPUT>());
-
-        if (holdMs > 0)
-        {
-            Thread.Sleep(holdMs);
-        }
+        NativeMethods.SendInput(1, new[] { input }, Marshal.SizeOf<NativeMethods.INPUT>());
     }
 
-    /// <summary>把配置里的按键文本转成虚拟键码，支持 0-9 / A-Z / F1-F12 / Space / NumPad0-9。</summary>
+    /// <summary>把配置里的按键文本转成虚拟键码，支持 0-9 / A-Z / F1-F24 / Space / NumPad0-9 / 标点符号。</summary>
     public static ushort ToVirtualKey(string? key)
     {
         var text = (key ?? "1").Trim();
@@ -67,6 +86,11 @@ public static class InputService
             if (c is >= '0' and <= '9' or >= 'A' and <= 'Z')
             {
                 return c;
+            }
+
+            if (SymbolKeys.TryGetValue(text[0], out var symbolKey))
+            {
+                return symbolKey;
             }
 
             if (text[0] == ' ')
